@@ -1,7 +1,7 @@
 import re
 from django.conf import settings
 from django.core.validators import MinLengthValidator
-from django.db import models, transaction
+from django.db import IntegrityError, models, transaction
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.text import slugify
@@ -96,24 +96,34 @@ class NursingDocument(models.Model):
 
     def save(self, *args, **kwargs):
         with transaction.atomic():
-            if not self.doc_id:
-                last = (
-                    NursingDocument.objects.filter(doc_id__startswith="doc_")
-                    .order_by("-id")
-                    .first()
-                )
-                if last and last.doc_id:
-                    match = re.search(r"doc_(\d+)", last.doc_id)
-                    next_num = int(match.group(1)) + 1 if match else 1
-                else:
-                    next_num = 1
+            if self.doc_id:
+                return super().save(*args, **kwargs)
 
+            last = (
+                NursingDocument.objects.filter(doc_id__startswith="doc_")
+                .order_by("-id")
+                .first()
+            )
+            if last and last.doc_id:
+                match = re.search(r"doc_(\d+)", last.doc_id)
+                next_num = int(match.group(1)) + 1 if match else 1
+            else:
+                next_num = 1
+
+            while True:
                 candidate = f"doc_{next_num:02d}"
-                while NursingDocument.objects.filter(doc_id=candidate).exists():
+                if NursingDocument.objects.filter(doc_id=candidate).exists():
                     next_num += 1
-                    candidate = f"doc_{next_num:02d}"
+                    continue
+
                 self.doc_id = candidate
-            super().save(*args, **kwargs)
+                try:
+                    with transaction.atomic():
+                        return super().save(*args, **kwargs)
+                except IntegrityError:
+                    if not NursingDocument.objects.filter(doc_id=candidate).exists():
+                        raise
+                    next_num += 1
 
     def can_view(self, user):
         """
