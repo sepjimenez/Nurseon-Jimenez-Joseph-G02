@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
 from django.db.models import Q
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect
 from django.views import View
 from django.views.generic import DetailView, ListView
@@ -99,8 +100,12 @@ class DocumentBookmarkView(LoginRequiredMixin, View):
         if not document.can_view(request.user):
              raise PermissionDenied("You do not have permission to bookmark this document.")
 
+        action = request.POST.get("action")
+        if action not in {"add", "remove"}:
+            return HttpResponseBadRequest("Invalid bookmark action.")
+
         with transaction.atomic():
-            if document.bookmarks.filter(pk=request.user.pk).exists():
+            if action == "remove":
                 document.bookmarks.remove(request.user)
                 messages.info(request, f'Removed "{document.title}" from your bookmarks.')
             else:

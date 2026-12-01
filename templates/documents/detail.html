@@ -15,7 +15,8 @@
             <h1 class="text-3xl font-bold text-slate-800">{{ document.title }}</h1>
             <form method="post" action="{% url 'documents:bookmark' document.pk %}">
                 {% csrf_token %}
-                <button type="submit"
+                <button type="submit" name="action"
+                    value="{% if is_bookmarked %}remove{% else %}add{% endif %}"
                     class="rounded-xl border border-teal-700 px-4 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">
                     {% if is_bookmarked %}Remove bookmark{% else %}Bookmark{% endif %}
                 </button>
