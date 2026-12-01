@@ -332,3 +332,105 @@ class AdminStudentManagementTests(TestCase):
     def test_get_request_does_not_delete_student(self):
         self.client.get(reverse("admin_student_delete", args=[self.student.pk]))
         self.assertTrue(User.objects.filter(pk=self.student.pk).exists())
+
+
+class AdminDeletionProtectionTests(TestCase):
+    password = "NoCommonPhrase!8472"
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="administrator",
+            email="admin@example.com",
+            password=self.password,
+            role=User.Role.ADMIN,
+        )
+        self.client.force_login(self.admin)
+
+    def create_admin(self, username):
+        return User.objects.create_user(
+            username=username,
+            email=f"{username}@example.com",
+            password=self.password,
+            role=User.Role.ADMIN,
+        )
+
+    def create_student(self, username):
+        return User.objects.create_user(
+            username=username,
+            email=f"{username}@example.com",
+            password=self.password,
+            role=User.Role.STUDENT,
+        )
+
+    def delete_admin_url(self, user):
+        return reverse("admin:accounts_customuser_delete", args=[user.pk])
+
+    def post_bulk_delete(self, *users):
+        return self.client.post(
+            reverse("admin:accounts_customuser_changelist"),
+            {
+                "_selected_action": [str(user.pk) for user in users],
+                "action": "delete_selected",
+                "index": "0",
+                "post": "yes",
+            },
+            follow=True,
+        )
+
+    def test_admin_can_be_deleted_when_another_admin_remains(self):
+        other_admin = self.create_admin("other-admin")
+
+        response = self.client.post(
+            self.delete_admin_url(other_admin),
+            {"post": "yes"},
+            follow=True,
+        )
+
+        self.assertFalse(User.objects.filter(pk=other_admin.pk).exists())
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())
+        self.assertEqual(response.status_code, 200)
+
+    def test_last_admin_cannot_be_deleted_individually_in_admin(self):
+        response = self.client.post(
+            self.delete_admin_url(self.admin),
+            {"post": "yes"},
+            follow=True,
+        )
+
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())
+        self.assertContains(response, "At least one administrator account must remain.")
+
+    def test_bulk_delete_cannot_remove_all_admins_with_students_selected(self):
+        other_admin = self.create_admin("other-admin")
+        student = self.create_student("student")
+
+        response = self.post_bulk_delete(self.admin, other_admin, student)
+
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())
+        self.assertTrue(User.objects.filter(pk=other_admin.pk).exists())
+        self.assertTrue(User.objects.filter(pk=student.pk).exists())
+        self.assertContains(response, "The selected users were not deleted.")
+
+    def test_bulk_delete_is_allowed_when_an_admin_will_remain(self):
+        other_admin = self.create_admin("other-admin")
+        student = self.create_student("student")
+
+        response = self.post_bulk_delete(other_admin, student)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())
+        self.assertFalse(User.objects.filter(pk=other_admin.pk).exists())
+        self.assertFalse(User.objects.filter(pk=student.pk).exists())
+
+    def test_ordinary_user_can_still_be_deleted_in_admin(self):
+        student = self.create_student("student")
+
+        response = self.client.post(
+            self.delete_admin_url(student),
+            {"post": "yes"},
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(pk=student.pk).exists())
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())
