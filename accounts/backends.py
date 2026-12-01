@@ -15,12 +15,9 @@ class EmailOrUsernameModelBackend(ModelBackend):
             return None
 
         username = username.strip()
-        try:
-            user = UserModel._default_manager.filter(
-                Q(username__iexact=username) | Q(email__iexact=username)
-            ).first()
-        except Exception:
-            return None
+        user = UserModel._default_manager.filter(
+            Q(username__iexact=username) | Q(email__iexact=username)
+        ).first()
 
         if user and user.check_password(password) and self.user_can_authenticate(user):
             return user
