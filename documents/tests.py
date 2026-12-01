@@ -1,4 +1,7 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError, models as django_models
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -183,6 +186,118 @@ class DocumentLibraryTests(TestCase):
         )
         self.assertEqual(auto_doc.doc_id, "doc_100")
 
+    def test_auto_generated_doc_ids_are_unique_and_keep_the_existing_format(self):
+        first = NursingDocument.objects.create(
+            title="First generated document",
+            description="A document with a generated identifier.",
+            created_by=self.admin,
+        )
+        second = NursingDocument.objects.create(
+            title="Second generated document",
+            description="Another document with a generated identifier.",
+            created_by=self.admin,
+        )
+
+        self.assertRegex(first.doc_id, r"^doc_\d{2,}$")
+        self.assertRegex(second.doc_id, r"^doc_\d{2,}$")
+        self.assertNotEqual(first.doc_id, second.doc_id)
+        self.assertEqual(
+            NursingDocument.objects.filter(
+                doc_id__in=(first.doc_id, second.doc_id)
+            ).count(),
+            2,
+        )
+
+    def test_auto_generated_doc_id_retries_after_a_concurrent_collision(self):
+        latest = (
+            NursingDocument.objects.filter(doc_id__startswith="doc_")
+            .order_by("-id")
+            .first()
+        )
+        next_number = int(latest.doc_id.split("_", 1)[1]) + 1
+        collided_id = f"doc_{next_number:02d}"
+        next_id = f"doc_{next_number + 1:02d}"
+
+        original_save = django_models.Model.save
+        original_filter = NursingDocument.objects.filter
+        save_attempts = 0
+        collision_checks = 0
+
+        def save_with_collision(instance, *args, **kwargs):
+            nonlocal save_attempts
+            if isinstance(instance, NursingDocument) and save_attempts == 0:
+                save_attempts += 1
+                raise IntegrityError("Simulated unique identifier collision")
+            return original_save(instance, *args, **kwargs)
+
+        class CollisionQuery:
+            def __init__(self, queryset):
+                self.queryset = queryset
+
+            def exists(self):
+                nonlocal collision_checks
+                collision_checks += 1
+                if collision_checks == 2:
+                    return True
+                return self.queryset.exists()
+
+        def filter_with_collision(*args, **kwargs):
+            queryset = original_filter(*args, **kwargs)
+            if kwargs == {"doc_id": collided_id}:
+                return CollisionQuery(queryset)
+            return queryset
+
+        with patch.object(django_models.Model, "save", new=save_with_collision):
+            with patch.object(
+                NursingDocument.objects,
+                "filter",
+                side_effect=filter_with_collision,
+            ):
+                document = NursingDocument.objects.create(
+                    title="Collision retry document",
+                    description="Created after an identifier collision.",
+                    created_by=self.admin,
+                )
+
+        self.assertEqual(document.doc_id, next_id)
+        self.assertEqual(save_attempts, 1)
+
+    def test_admin_document_creation_enforces_minimum_lengths(self):
+        self.client.force_login(self.admin)
+        url = reverse("admin:documents_nursingdocument_add")
+        data = {
+            "title": "abc",
+            "description": "1234567890",
+            "read_time": "10 mins (estimated)",
+            "publish_date": "2026-12-02",
+            "is_published": "on",
+            "content_sections-TOTAL_FORMS": "0",
+            "content_sections-INITIAL_FORMS": "0",
+            "sources-TOTAL_FORMS": "0",
+            "sources-INITIAL_FORMS": "0",
+        }
+
+        invalid_cases = (
+            ("title", "ab", "Document title must be at least 3 characters long."),
+            (
+                "description",
+                "123456789",
+                "Description must be at least 10 characters long.",
+            ),
+        )
+        for field, value, error in invalid_cases:
+            invalid_data = data.copy()
+            invalid_data[field] = value
+            with self.subTest(field=field):
+                response = self.client.post(url, invalid_data)
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, error)
+
+        valid_response = self.client.post(url, data)
+        self.assertEqual(valid_response.status_code, 302)
+        document = NursingDocument.objects.get(title="abc")
+        self.assertEqual(len(document.title), 3)
+        self.assertEqual(len(document.description), 10)
 
     def test_deleting_user_does_not_delete_documents(self):
         # User creates a doc
