@@ -149,26 +149,67 @@ class DocumentLibraryTests(TestCase):
         self.assertEqual(unpublished_response.status_code, 404)
         self.assertEqual(missing_response.status_code, 404)
 
-    def test_bookmark_requires_post_and_toggles_cleanly(self):
+    def test_bookmark_add_and_remove_requests_are_idempotent(self):
         self.client.force_login(self.student)
         url = reverse("documents:bookmark", args=[self.public_document.pk])
+        detail_url = reverse("documents:detail", args=[self.public_document.pk])
 
         get_response = self.client.get(url)
         self.assertEqual(get_response.status_code, 405)
 
-        add_response = self.client.post(url)
-        self.assertRedirects(
-            add_response,
-            reverse("documents:detail", args=[self.public_document.pk]),
-        )
-        self.assertTrue(self.public_document.bookmarks.filter(pk=self.student.pk).exists())
+        detail_response = self.client.get(detail_url)
+        self.assertContains(detail_response, 'name="action"')
+        self.assertContains(detail_response, 'value="add"')
 
-        remove_response = self.client.post(url)
-        self.assertRedirects(
-            remove_response,
-            reverse("documents:detail", args=[self.public_document.pk]),
+        for _ in range(2):
+            add_response = self.client.post(url, {"action": "add"})
+            self.assertRedirects(add_response, detail_url)
+        self.assertEqual(
+            self.public_document.bookmarks.filter(pk=self.student.pk).count(),
+            1,
         )
+
+        detail_response = self.client.get(detail_url)
+        self.assertContains(detail_response, 'name="action"')
+        self.assertContains(detail_response, 'value="remove"')
+
+        for _ in range(2):
+            remove_response = self.client.post(url, {"action": "remove"})
+            self.assertRedirects(remove_response, detail_url)
         self.assertFalse(self.public_document.bookmarks.filter(pk=self.student.pk).exists())
+
+    def test_bookmark_requests_only_change_the_requesting_users_bookmark(self):
+        self.public_document.bookmarks.add(self.student)
+        self.client.force_login(self.other_student)
+
+        response = self.client.post(
+            reverse("documents:bookmark", args=[self.public_document.pk]),
+            {"action": "remove"},
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(
+            self.public_document.bookmarks.filter(pk=self.student.pk).exists()
+        )
+        self.assertFalse(
+            self.public_document.bookmarks.filter(pk=self.other_student.pk).exists()
+        )
+
+    def test_bookmark_rejects_invalid_action_and_document_id(self):
+        self.client.force_login(self.student)
+        url = reverse("documents:bookmark", args=[self.public_document.pk])
+
+        invalid_action_response = self.client.post(url, {"action": "toggle"})
+        invalid_document_response = self.client.post(
+            reverse("documents:bookmark", args=[999999]),
+            {"action": "add"},
+        )
+
+        self.assertEqual(invalid_action_response.status_code, 400)
+        self.assertEqual(invalid_document_response.status_code, 404)
+        self.assertFalse(
+            self.public_document.bookmarks.filter(pk=self.student.pk).exists()
+        )
 
     def test_doc_id_auto_generation_avoids_collisions(self):
         existing = NursingDocument.objects.create(
