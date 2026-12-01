@@ -1,13 +1,134 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
-from django.db import IntegrityError, transaction, connection
+from django.db import IntegrityError, OperationalError, transaction, connection
 from django.template.loader import render_to_string
 from django.test import TestCase
 from django.urls import reverse
 
+from .backends import EmailOrUsernameModelBackend
 from .forms import CustomUserCreationForm, ProfileUpdateForm
 
 
 User = get_user_model()
+
+
+class AuthenticationBackendTests(TestCase):
+    password = "NoCommonPhrase!8472"
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="auth-user",
+            email="auth-user@example.com",
+            password=self.password,
+        )
+        self.backend = EmailOrUsernameModelBackend()
+
+    def test_backend_authenticates_by_username_and_case_insensitive_email(self):
+        self.assertEqual(
+            self.backend.authenticate(
+                None,
+                username=self.user.username,
+                password=self.password,
+            ),
+            self.user,
+        )
+        self.assertEqual(
+            self.backend.authenticate(
+                None,
+                username=self.user.email.upper(),
+                password=self.password,
+            ),
+            self.user,
+        )
+
+    def test_backend_returns_none_for_expected_authentication_failures(self):
+        self.assertIsNone(
+            self.backend.authenticate(
+                None,
+                username=self.user.username,
+                password="incorrect-password",
+            )
+        )
+        self.assertIsNone(
+            self.backend.authenticate(
+                None,
+                username="unknown@example.com",
+                password=self.password,
+            )
+        )
+        self.assertIsNone(
+            self.backend.authenticate(
+                None,
+                username="",
+                password=self.password,
+            )
+        )
+
+        self.user.is_active = False
+        self.user.save(update_fields=["is_active"])
+        self.assertIsNone(
+            self.backend.authenticate(
+                None,
+                username=self.user.username,
+                password=self.password,
+            )
+        )
+
+    def test_backend_does_not_swallow_unexpected_lookup_errors(self):
+        for error in (
+            OperationalError("database unavailable"),
+            RuntimeError("unexpected backend failure"),
+        ):
+            with self.subTest(error=type(error).__name__):
+                with patch.object(
+                    User._default_manager,
+                    "filter",
+                    side_effect=error,
+                ):
+                    with self.assertRaises(type(error)):
+                        self.backend.authenticate(
+                            None,
+                            username=self.user.username,
+                            password=self.password,
+                        )
+
+    def test_login_view_preserves_valid_and_invalid_login_behavior(self):
+        login_url = reverse("login")
+        for identifier in (self.user.username, self.user.email.upper()):
+            with self.subTest(identifier=identifier):
+                self.client.logout()
+                response = self.client.post(
+                    login_url,
+                    {"username": identifier, "password": self.password},
+                )
+                self.assertEqual(response.status_code, 302)
+                self.assertIn("_auth_user_id", self.client.session)
+
+        self.client.logout()
+        inactive_user = User.objects.create_user(
+            username="inactive-user",
+            email="inactive@example.com",
+            password=self.password,
+            is_active=False,
+        )
+        invalid_credentials = (
+            (self.user.username, "incorrect-password"),
+            ("unknown@example.com", self.password),
+            (inactive_user.username, self.password),
+        )
+        for identifier, password in invalid_credentials:
+            with self.subTest(identifier=identifier):
+                response = self.client.post(
+                    login_url,
+                    {"username": identifier, "password": password},
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(
+                    response,
+                    "Please enter a correct username and password",
+                )
+                self.assertNotIn("_auth_user_id", self.client.session)
 
 
 class RegistrationTests(TestCase):
