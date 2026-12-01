@@ -39,6 +39,18 @@ class CustomUserChangeForm(UserChangeForm):
         return _clean_unique_email(self)
 
 
+class ProfileUpdateForm(CustomUserChangeForm):
+    def clean_last_name(self):
+        if self.instance.pk and self.add_prefix('last_name') not in self.data:
+            return self.instance.last_name
+        return self.cleaned_data['last_name']
+
+    def clean_specialization(self):
+        if self.instance.pk and self.add_prefix('specialization') not in self.data:
+            return self.instance.specialization
+        return self.cleaned_data['specialization']
+
+
 class AdminUserChangeForm(CustomUserChangeForm):
     role = forms.ChoiceField(
         choices=CustomUser.Role.choices,
