@@ -12,6 +12,7 @@ from .forms import (
     AdminUserChangeForm,
     CustomUserChangeForm,
     CustomUserCreationForm,
+    ProfileUpdateForm,
 )
 from .models import CustomUser
 
@@ -47,7 +48,7 @@ class RoleDashboardRedirectView(LoginRequiredMixin, View):
 
 class ProfileUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     model = CustomUser
-    form_class = CustomUserChangeForm
+    form_class = ProfileUpdateForm
     template_name = 'accounts/profile.html'
     success_url = reverse_lazy('profile')
     success_message = "Your profile details have been saved."

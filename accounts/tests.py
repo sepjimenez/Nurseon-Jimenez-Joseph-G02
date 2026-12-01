@@ -1,9 +1,10 @@
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction, connection
+from django.template.loader import render_to_string
 from django.test import TestCase
 from django.urls import reverse
 
-from .forms import CustomUserCreationForm
+from .forms import CustomUserCreationForm, ProfileUpdateForm
 
 
 User = get_user_model()
@@ -106,6 +107,128 @@ class RegistrationTests(TestCase):
         other_user.refresh_from_db()
         self.assertEqual(user.first_name, "Updated")
         self.assertEqual(other_user.first_name, "")
+
+
+class ProfileUpdateRegressionTests(TestCase):
+    password = "NoCommonPhrase!8472"
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="profile-owner",
+            email="owner@example.com",
+            password=self.password,
+            last_name="Existing",
+            specialization="Critical Care",
+        )
+        self.client.force_login(self.user)
+
+    def profile_data(self, **overrides):
+        data = {
+            "username": self.user.username,
+            "email": self.user.email,
+            "first_name": "Updated",
+        }
+        data.update(overrides)
+        return data
+
+    def test_updating_other_profile_fields_preserves_omitted_last_name(self):
+        response = self.client.post(
+            reverse("profile"),
+            self.profile_data(specialization="Critical Care"),
+        )
+
+        self.assertRedirects(response, reverse("profile"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "Updated")
+        self.assertEqual(self.user.last_name, "Existing")
+
+    def test_profile_can_explicitly_change_last_name(self):
+        response = self.client.post(
+            reverse("profile"),
+            self.profile_data(last_name="Changed", specialization="Critical Care"),
+        )
+
+        self.assertRedirects(response, reverse("profile"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.last_name, "Changed")
+
+    def test_omitted_specialization_preserves_existing_value(self):
+        response = self.client.post(reverse("profile"), self.profile_data())
+
+        self.assertRedirects(response, reverse("profile"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.specialization, "Critical Care")
+
+    def test_blank_specialization_stays_blank_without_pediatrics_fallback(self):
+        self.user.specialization = ""
+        self.user.save(update_fields=["specialization"])
+
+        response = self.client.get(reverse("profile"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["form"]["specialization"].value(), "")
+        self.assertRegex(
+            response.content.decode(),
+            r'<input type="text" name="specialization" id="id_specialization"\s+value=""',
+        )
+
+        response = self.client.post(
+            reverse("profile"),
+            self.profile_data(specialization=""),
+        )
+
+        self.assertRedirects(response, reverse("profile"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.specialization, "")
+
+    def test_new_user_keeps_model_specialization_default(self):
+        new_user = User.objects.create_user(
+            username="new-profile",
+            email="new-profile@example.com",
+            password=self.password,
+        )
+
+        self.assertEqual(new_user.specialization, "General Nursing")
+        self.client.force_login(new_user)
+        response = self.client.get(reverse("profile"))
+        self.assertEqual(
+            response.context["form"]["specialization"].value(),
+            "General Nursing",
+        )
+
+    def test_profile_field_errors_are_available_and_displayed(self):
+        invalid_values = {
+            "first_name": "F" * 151,
+            "last_name": "L" * 151,
+            "specialization": "S" * 101,
+        }
+        for field, invalid_value in invalid_values.items():
+            with self.subTest(field=field):
+                response = self.client.post(
+                    reverse("profile"),
+                    self.profile_data(**{field: invalid_value}),
+                )
+                self.assertEqual(response.status_code, 200)
+                form = response.context["form"]
+                html = response.content.decode()
+                self.assertIn(field, form.errors)
+                self.assertIn(str(form.errors[field][0]), html)
+                self.assertEqual(html.count(str(form.errors[field][0])), 1)
+
+    def test_profile_non_field_errors_are_displayed_once(self):
+        form = ProfileUpdateForm(
+            data=self.profile_data(last_name="Existing", specialization="Critical Care"),
+            instance=self.user,
+        )
+        self.assertTrue(form.is_valid())
+        form.add_error(None, "Please review your profile details.")
+
+        html = render_to_string(
+            "accounts/profile.html",
+            {"form": form, "user": self.user},
+        )
+
+        self.assertEqual(html.count("Please review your profile details."), 1)
 
 
 class AdminStudentManagementTests(TestCase):
