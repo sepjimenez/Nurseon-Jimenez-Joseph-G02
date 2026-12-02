@@ -1,0 +1,129 @@
+{% extends "app_base.html" %}
+{% block title %}Manage Documents – Nurseon{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-6xl space-y-6">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-slate-800">Document Management</h1>
+            <p class="mt-1 text-sm text-slate-500">Create, review, and maintain nursing study materials.</p>
+        </div>
+        <a href="{% url 'dashboard:document_create' %}"
+            class="rounded-xl bg-nurseon-dark px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-90">
+            Create document
+        </a>
+    </header>
+
+    <form method="get" class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[1fr_auto_auto_auto]">
+        <label class="sr-only" for="management-document-search">Search documents</label>
+        <input id="management-document-search" type="search" name="q" value="{{ filter_form.q.value|default:'' }}"
+            placeholder="Search title, description, ID, or tag..."
+            class="min-w-0 rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
+        <label class="sr-only" for="management-document-category">Filter by category</label>
+        <select id="management-document-category" name="category"
+            class="rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
+            <option value="">All categories</option>
+            {% for category in filter_form.valid_categories %}
+            <option value="{{ category.slug }}" {% if filter_form.category.value == category.slug %}selected{% endif %}>{{ category.name }}</option>
+            {% endfor %}
+        </select>
+        <label class="sr-only" for="management-document-status">Filter by status</label>
+        <select id="management-document-status" name="status"
+            class="rounded-xl border border-slate-300 px-4 py-2 text-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100">
+            {% for value, label in filter_form.status.field.choices %}
+            <option value="{{ value }}" {% if filter_form.status.value == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit"
+            class="rounded-xl bg-nurseon-dark px-5 py-2 text-sm font-semibold text-white hover:opacity-90">
+            Filter
+        </button>
+    </form>
+
+    {% if filter_form.errors %}
+    <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+        {% for field in filter_form %}
+            {% for error in field.errors %}<p>{{ error }}</p>{% endfor %}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+        aria-labelledby="managed-documents-heading">
+        <div class="border-b border-slate-100 p-6">
+            <h2 id="managed-documents-heading" class="text-lg font-bold text-slate-800">Nursing documents</h2>
+            <p class="mt-0.5 text-xs text-slate-500">{{ page_obj.paginator.count }} document{{ page_obj.paginator.count|pluralize }}</p>
+        </div>
+        {% if documents %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-6 py-3 font-semibold">Document</th>
+                        <th class="px-6 py-3 font-semibold">Category</th>
+                        <th class="px-6 py-3 font-semibold">Publication date</th>
+                        <th class="px-6 py-3 font-semibold">Status</th>
+                        <th class="px-6 py-3 text-right font-semibold">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for document in documents %}
+                    <tr class="hover:bg-slate-50/60">
+                        <td class="px-6 py-4">
+                            <a href="{% url 'documents:detail' document.pk %}" class="font-semibold text-slate-800 hover:text-nurseon-dark">
+                                {{ document.title }}
+                            </a>
+                            <p class="mt-1 text-xs text-slate-500">{{ document.doc_id }}</p>
+                        </td>
+                        <td class="px-6 py-4 text-slate-600">{{ document.category|default:"—" }}</td>
+                        <td class="px-6 py-4 text-slate-600">{{ document.publish_date|date:"M j, Y" }}</td>
+                        <td class="px-6 py-4">
+                            {% if document.is_published %}
+                            <span class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">Published</span>
+                            {% else %}
+                            <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-800">Draft</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex justify-end gap-3 text-xs font-semibold">
+                                <a href="{% url 'documents:detail' document.pk %}" class="text-nurseon-dark hover:underline">View</a>
+                                <a href="{% url 'dashboard:document_update' document.pk %}" class="text-slate-700 hover:underline">Edit</a>
+                                <a href="{% url 'dashboard:document_delete' document.pk %}" class="text-red-700 hover:underline">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-10 text-center">
+            <h3 class="font-semibold text-slate-800">
+                {% if filter_form.q.value or filter_form.category.value or filter_form.status.value %}
+                No matching documents
+                {% else %}
+                No documents yet
+                {% endif %}
+            </h3>
+            <p class="mt-1 text-sm text-slate-500">Create a document or adjust the selected filters.</p>
+            <a href="{% url 'dashboard:document_create' %}"
+                class="mt-4 inline-flex rounded-xl bg-nurseon-dark px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
+                Create document
+            </a>
+        </div>
+        {% endif %}
+    </section>
+
+    {% if is_paginated %}
+    <nav class="flex items-center justify-between text-sm" aria-label="Document pages">
+        {% if page_obj.has_previous %}
+        <a class="font-semibold text-nurseon-dark hover:underline" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+        {% else %}<span></span>{% endif %}
+        <span class="text-slate-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="font-semibold text-nurseon-dark hover:underline" href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+        {% else %}<span></span>{% endif %}
+    </nav>
+    {% endif %}
+</div>
+{% endblock content %}

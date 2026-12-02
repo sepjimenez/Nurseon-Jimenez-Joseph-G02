@@ -171,7 +171,7 @@ python manage.py setup_admin
 
 > **Warning:** `python manage.py setup_admin` deletes every other administrator-role account. The automatic sync on server start no longer deletes anything, but it does reset the configured administrator's password to `ADMIN_PASSWORD`. Keep a database backup before running `setup_admin` on shared or production data. Use `setup_admin` rather than `createsuperuser`: roles drive the staff/superuser flags, so `createsuperuser` would create a student.
 
-Administrators can create nursing documents, categories, tags, sections, and sources in `/admin/`. Publish a document there for it to appear in the student dashboard and library.
+Authorized administrators manage nursing documents from the custom Admin Panel at `/dashboard/admin-panel/documents/`. Django Administration remains available for user and group administration; document models are not registered there. Authenticated users continue to browse published materials in the Nurseon document library.
 
 On a new database, create or synchronize an administrator first, then run `python manage.py seed_documents` to add the initial nursing ethics document. The seed command is safe to rerun.
 
@@ -186,9 +186,10 @@ On a new database, create or synchronize an administrator first, then run `pytho
 | `/accounts/profile/` | Authenticated | View and update profile |
 | `/dashboard/` | Authenticated | Student dashboard; administrators are redirected |
 | `/dashboard/admin-panel/` | Administrator | Manage user accounts |
+| `/dashboard/admin-panel/documents/` | Administrator | Create, review, update, and delete nursing documents |
 | `/documents/` | Authenticated | Search and browse nursing documents |
 | `/documents/<id>/` | Authenticated | Read a document and manage its bookmark |
-| `/admin/` | Django staff | Django administration site |
+| `/admin/` | Django staff | Django administration for user accounts and groups |
 
 ## Testing
 
