@@ -6,4 +6,6 @@ __pycache__/
 .env.*
 !.env.example
 db.sqlite3
-.DS_Store.venv/ 
+.DS_Store
+.venv/
+staticfiles/

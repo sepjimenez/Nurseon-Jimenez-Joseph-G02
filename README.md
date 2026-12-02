@@ -134,9 +134,13 @@ Copy `.env.example` to `.env` in the project root and fill in real values. Never
 | Variable | Description |
 | --- | --- |
 | `SECRET_KEY` | Django secret key |
-| `DEBUG` | Debug mode; defaults to `False` |
-| `ALLOWED_HOSTS` | Optional comma-separated hostnames; defaults to `localhost,127.0.0.1` |
-| `DATABASE_URL` | PostgreSQL connection URL |
+| `DEBUG` | Debug mode; defaults to `False`. Set `True` only for local development. |
+| `ALLOWED_HOSTS` | Comma-separated hostnames. Local default is `localhost,127.0.0.1`; Render's default hostname is added automatically. |
+| `CSRF_TRUSTED_ORIGINS` | Comma-separated full origins, including `https://`, for custom production domains. Render's default hostname is added automatically. |
+| `DATABASE_URL` | PostgreSQL connection URL; use the Render internal URL for a same-region web service and database. |
+| `SECURE_SSL_REDIRECT` | HTTPS redirect; defaults to enabled in production. |
+| `USE_X_FORWARDED_PROTO` | Set `True` on Render so Django recognizes the HTTPS protocol terminated by Render's proxy. |
+| `SECURE_HSTS_SECONDS` | HSTS duration; leave at `0` until the production HTTPS domain is verified. |
 | `ADMIN_EMAIL` | Email for the configured administrator account |
 | `ADMIN_PASSWORD` | Password for the configured administrator account |
 | `ADMIN_USERNAME` | Optional administrator username; defaults to `admin` |
@@ -207,9 +211,32 @@ To check the custom error pages manually, set `DEBUG=False` in `.env` and run `p
 
 ## Deployment Notes
 
-- `ALLOWED_HOSTS` defaults to `localhost` and `127.0.0.1`. Set the `ALLOWED_HOSTS` environment variable to your deployment hostnames; do not use a wildcard.
-- Demoting an administrator revokes `is_staff` and `is_superuser`; both flags always follow the `role` field.
-- Keep `.env` and all credentials out of version control. Set `DEBUG=False` and use a unique `SECRET_KEY` in production.
+- Never copy placeholder values from `.env.example` into production; configure a unique `SECRET_KEY` and `DEBUG=False` in the hosting provider.
+- Keep `.env` and all credentials out of version control; `.env.example` contains placeholders only.
+- Demoting an administrator revokes `is_staff` and `is_superuser`, since both flags always follow the `role` field.
+
+### Render
+
+Create a Render PostgreSQL database and a Python web service in the same region. Configure the web service with:
+
+| Render setting | Value |
+| --- | --- |
+| Build command | `bash build.sh` |
+| Start command | `gunicorn nurseon.wsgi:application --bind 0.0.0.0:$PORT` |
+| `DATABASE_URL` | Render PostgreSQL internal connection URL |
+| `SECRET_KEY` | A unique generated secret |
+| `DEBUG` | `False` |
+| `USE_X_FORWARDED_PROTO` | `True` |
+| `SECURE_SSL_REDIRECT` | `True` |
+| `ALLOWED_HOSTS` | Set custom domains here; Render's `RENDER_EXTERNAL_HOSTNAME` is included automatically |
+| `CSRF_TRUSTED_ORIGINS` | Set custom domains as full `https://` origins |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Set these if the existing automatic administrator synchronization is required |
+
+The build script installs the requirements and runs `collectstatic`; WhiteNoise serves the collected static assets. It intentionally does not run database migrations. Run `python manage.py migrate --noinput` as a controlled one-off/pre-deploy step after configuring the production database and before serving traffic. The current administrator middleware synchronizes the configured `ADMIN_*` account on its first request and resets that account's password to `ADMIN_PASSWORD`; use a dedicated strong value and do not use a shared personal password.
+
+Keep `SECURE_HSTS_SECONDS=0` for the initial deployment. Increase it only after confirming HTTPS for the final domain; do not enable HSTS subdomains or preload unless every affected subdomain is HTTPS-ready. For a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin to `CSRF_TRUSTED_ORIGINS`.
+
+No `render.yaml` is required when configuring the service in the Render dashboard. The repository does not contain a production database URL or production domain, so those values must be supplied when the Render resources are created.
 
 ## Project Structure
 
@@ -221,6 +248,7 @@ To check the custom error pages manually, set `DEBUG=False` in `.env` and run `p
 ├── nurseon/        # Django settings and project URL configuration
 ├── static/         # Logo and JavaScript assets
 ├── templates/      # Shared layouts and application pages
+├── build.sh        # Render dependency and static-asset build
 ├── manage.py       # Django management entry point
 └── requirements.txt
 ```
