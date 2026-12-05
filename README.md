@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/Django-6.1.3-0C4B33?logo=django&logoColor=white" alt="Django 6.1.3">
   <img src="https://img.shields.io/badge/Python-3.14.5-3776AB?logo=python&logoColor=white" alt="Python 3.14.5">
   <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
-  <img src="https://img.shields.io/badge/Status-Active%20Development-orange" alt="Active development">
+  <img src="https://img.shields.io/badge/Status-Deployed-brightgreen" alt="Deployed">
 </p>
 
 <p align="center">
@@ -32,8 +32,9 @@
 
 ## Project Links
 
-- **Deployment:** Not deployed yet
+- **Live Deployment:** https://nurseon-jimenez-joseph-g02.onrender.com
 - **GitHub Repository:** https://github.com/sepjimenez/Nurseon-Jimenez-Joseph-G02
+- **Final SRS:** `docs/Nurseon-Jimenez-Joseph-SRS.pdf`
 
 ## Overview
 
@@ -41,7 +42,7 @@ Nurseon is an AI nursing review website designed to help nursing students prepar
 
 These features are intended to help nursing students review important concepts, practice clinical decision-making, and identify areas that need improvement.
 
-The current implementation includes user account management, role-based access, and a nursing document library. Other learning modules are planned for future development.
+The current implementation includes user account management, role-based access, a nursing document library, and administrator tools. Other learning modules are planned for future development.
 
 ## Features
 
@@ -56,7 +57,7 @@ Allow students to ask nursing-related questions and receive AI-generated explana
 - Browse and search published nursing study materials.
 - Filter documents by category.
 - Read document content and sources.
-- Bookmark useful references.
+- Bookmark and remove bookmarks from useful references.
 
 ### 3. Interactive Quizzes — Planned
 
@@ -84,7 +85,7 @@ Provide educational guides covering basic nursing-related clinical procedures.
 
 ### 9. Progress Tracking and Dashboard — Partially Implemented
 
-The role-based dashboard is implemented. Tracking quiz, case-study, and mock-examination results over time is planned.
+The role-based dashboard is implemented. Tracking quiz, case-study, and mock-examination results over time is planned. Some dashboard progress indicators are currently placeholders and should not be interpreted as actual recorded learning results.
 
 ### 10. User Account Management — Implemented
 
@@ -93,6 +94,12 @@ The role-based dashboard is implemented. Tracking quiz, case-study, and mock-exa
 - Sign out securely.
 - Use Django session authentication and CSRF protection.
 - Access role-based dashboards and administrator tools.
+
+### 11. Administrator Management — Implemented
+
+- Manage user accounts and roles through the administrator interface.
+- Manage nursing documents through the custom Admin Panel.
+- Use Django Administration for user and group administration.
 
 ## Tech Stack
 
@@ -277,13 +284,13 @@ The test suite covers:
 
 ## Deployment
 
-Nurseon uses **Render** to host the Django web application and **Supabase** to provide the PostgreSQL database.
+Nurseon is deployed using **Render** for the Django web application and **Supabase** for the PostgreSQL database.
+
+**Live application:** https://nurseon-jimenez-joseph-g02.onrender.com
 
 ### Render Configuration
 
-Create a Python Web Service in Render and connect it to the GitHub repository.
-
-Configure the following settings:
+The Render web service is connected to the GitHub repository and deploys from the `main` branch.
 
 | Render Setting | Value |
 |---|---|
@@ -358,16 +365,37 @@ For a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin to
 
 A separate Render PostgreSQL database is not required because Supabase provides the PostgreSQL database.
 
+### Render Free Instance Note
+
+The application is hosted on Render's free instance. After a period of inactivity, the service may spin down. The first request after inactivity can take longer while the instance starts again. This is expected behavior for the free hosting tier.
+
 ## Test Accounts
 
-Add the working test accounts after creating them in the deployed application.
+The following dedicated accounts are available for testing the deployed application.
 
-| Role | Username | Password |
+| Role | Username / Email | Password |
 |---|---|---|
-| Student | To be added | To be added |
-| Administrator | To be added | To be added |
+| Administrator | `adminnurseon@gmail.com` | Add the current dedicated test password |
+| Student | `jayrubiojimenez@gmail.com` | Add the current dedicated test password |
 
-These should be dedicated test accounts, not personal accounts or passwords.
+Use only dedicated test-account credentials in this section. Do not publish personal passwords, production administrator credentials, database credentials, or secret keys.
+
+### Suggested Test Scenarios
+
+**Student account:**
+- Sign in to the application.
+- Access the student dashboard.
+- Browse and search nursing documents.
+- Filter documents by category.
+- Open and read a nursing document.
+- Bookmark and remove bookmarks.
+
+**Administrator account:**
+- Sign in to the application.
+- Access the administrator dashboard.
+- Manage user accounts and roles.
+- Open the custom Admin Panel.
+- Create, update, and manage nursing documents.
 
 ## Project Structure
 
