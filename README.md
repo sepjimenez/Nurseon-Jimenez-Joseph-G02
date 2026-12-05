@@ -375,10 +375,9 @@ The following dedicated accounts are available for testing the deployed applicat
 
 | Role | Username / Email | Password |
 |---|---|---|
-| Administrator | `adminnurseon@gmail.com` | Add the current dedicated test password |
-| Student | `jayrubiojimenez@gmail.com` | Add the current dedicated test password |
+| Administrator | `adminnurseon@gmail.com` | AdminNurseon2026! |
+| Student | `jayrubiojimenez@gmail.com` | Nurseon2026 |
 
-Use only dedicated test-account credentials in this section. Do not publish personal passwords, production administrator credentials, database credentials, or secret keys.
 
 ### Suggested Test Scenarios
 
