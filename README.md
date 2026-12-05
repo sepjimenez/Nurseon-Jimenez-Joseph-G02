@@ -1,29 +1,12 @@
-<p align="center">
-  <img src="static/img/nurseon-logo.png" alt="Nurseon logo" width="104">
-</p>
+&#x20;\<p align="center">   \<img src="static/img/nurseon-logo.png" alt="Nurseon logo" width="104"> \</p>
 
-<h1 align="center">Nurseon</h1>
+\<h1 align="center">Nurseon\</h1>
 
-<p align="center">
-  <strong>A structured and personalized learning platform for nursing students.</strong>
-</p>
+\<p align="center">   \<strong>A structured and personalized learning platform for nursing students.\</strong> \</p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Django-6.1.3-0C4B33?logo=django&logoColor=white" alt="Django 6.1.3">
-  <img src="https://img.shields.io/badge/Python-3.14.5-3776AB?logo=python&logoColor=white" alt="Python 3.14.5">
-  <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
-  <img src="https://img.shields.io/badge/Status-Active%20Development-orange" alt="Active development">
-</p>
+\<p align="center">   \<img src="[https://img.shields.io/badge/Django-6.1.3-0C4B33?logo=django&logoColor=white](https://img.shields.io/badge/Django-6.1.3-0C4B33?logo=django\&logoColor=white)" alt="Django 6.1.3">   \<img src="[https://img.shields.io/badge/Python-3.14.5-3776AB?logo=python&logoColor=white](https://img.shields.io/badge/Python-3.14.5-3776AB?logo=python\&logoColor=white)" alt="Python 3.14.5">   \<img src="[https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql\&logoColor=white)" alt="PostgreSQL">   \<img src="[https://img.shields.io/badge/Status-Active%20Development-orange](https://img.shields.io/badge/Status-Active%20Development-orange)" alt="Active development"> \</p>
 
-<p align="center">
-  <a href="#overview">Overview</a> ·
-  <a href="#features">Features</a> ·
-  <a href="#tech-stack">Tech Stack</a> ·
-  <a href="#getting-started">Getting Started</a> ·
-  <a href="#routes">Routes</a> ·
-  <a href="#testing">Testing</a> ·
-  <a href="#roadmap">Roadmap</a>
-</p>
+\<p align="center">   \<a href="#overview">Overview\</a> ·   \<a href="#features">Features\</a> ·   \<a href="#tech-stack">Tech Stack\</a> ·   \<a href="#getting-started">Getting Started\</a> ·   \<a href="#routes">Routes\</a> ·   \<a href="#testing">Testing\</a> ·   \<a href="#roadmap">Roadmap\</a> \</p>
 
 ---
 
@@ -79,14 +62,14 @@ The role-based dashboard shell exists. Recording and displaying quiz, case-study
 
 ## Tech Stack
 
-| Layer | Technology |
-| --- | --- |
-| Backend | Django 6.1.3 |
-| Runtime | Python 3.14.5 in the current development environment |
-| Frontend | Django templates, HTML, Tailwind CSS, JavaScript |
-| Database | PostgreSQL (Supabase), configured through `DATABASE_URL` |
-| Configuration | `python-dotenv` |
-| Testing | Django test framework |
+| Layer         | Technology                                               |
+| ------------- | -------------------------------------------------------- |
+| Backend       | Django 6.1.3                                             |
+| Runtime       | Python 3.14.5 in the current development environment     |
+| Frontend      | Django templates, HTML, Tailwind CSS, JavaScript         |
+| Database      | PostgreSQL (Supabase), configured through `DATABASE_URL` |
+| Configuration | `python-dotenv`                                          |
+| Testing       | Django test framework                                    |
 
 ## Getting Started
 
@@ -131,19 +114,19 @@ python -m pip install -r requirements.txt
 
 Copy `.env.example` to `.env` in the project root and fill in real values. Never commit `.env`. The application reads these variables:
 
-| Variable | Description |
-| --- | --- |
-| `SECRET_KEY` | Django secret key |
-| `DEBUG` | Debug mode; defaults to `False`. Set `True` only for local development. |
-| `ALLOWED_HOSTS` | Comma-separated hostnames. Local default is `localhost,127.0.0.1`; Render's default hostname is added automatically. |
-| `CSRF_TRUSTED_ORIGINS` | Comma-separated full origins, including `https://`, for custom production domains. Render's default hostname is added automatically. |
-| `DATABASE_URL` | PostgreSQL connection URL; use the Render internal URL for a same-region web service and database. |
-| `SECURE_SSL_REDIRECT` | HTTPS redirect; defaults to enabled in production. |
-| `USE_X_FORWARDED_PROTO` | Set `True` on Render so Django recognizes the HTTPS protocol terminated by Render's proxy. |
-| `SECURE_HSTS_SECONDS` | HSTS duration; leave at `0` until the production HTTPS domain is verified. |
-| `ADMIN_EMAIL` | Email for the configured administrator account |
-| `ADMIN_PASSWORD` | Password for the configured administrator account |
-| `ADMIN_USERNAME` | Optional administrator username; defaults to `admin` |
+| Variable                | Description                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `SECRET_KEY`            | Django secret key                                                                                                                    |
+| `DEBUG`                 | Debug mode; defaults to `False`. Set `True` only for local development.                                                              |
+| `ALLOWED_HOSTS`         | Comma-separated hostnames. Local default is `localhost,127.0.0.1`; Render's default hostname is added automatically.                 |
+| `CSRF_TRUSTED_ORIGINS`  | Comma-separated full origins, including `https://`, for custom production domains. Render's default hostname is added automatically. |
+| `DATABASE_URL`          | PostgreSQL connection URL. Use the Supabase Session Pooler connection URI for deployment.                                            |
+| `SECURE_SSL_REDIRECT`   | HTTPS redirect; defaults to enabled in production.                                                                                   |
+| `USE_X_FORWARDED_PROTO` | Set `True` on Render so Django recognizes the HTTPS protocol terminated by Render's proxy.                                           |
+| `SECURE_HSTS_SECONDS`   | HSTS duration; leave at `0` until the production HTTPS domain is verified.                                                           |
+| `ADMIN_EMAIL`           | Email for the configured administrator account                                                                                       |
+| `ADMIN_PASSWORD`        | Password for the configured administrator account                                                                                    |
+| `ADMIN_USERNAME`        | Optional administrator username; defaults to `admin`                                                                                 |
 
 Generate a Django secret key with:
 
@@ -181,19 +164,19 @@ On a new database, create or synchronize an administrator first, then run `pytho
 
 ## Routes
 
-| URL | Access | Description |
-| --- | --- | --- |
-| `/` | Public redirect | Redirects to the dashboard |
-| `/accounts/signup/` | Public | Student registration |
-| `/accounts/login/` | Public | Sign in |
-| `/accounts/logout/` | Authenticated | Sign out |
-| `/accounts/profile/` | Authenticated | View and update profile |
-| `/dashboard/` | Authenticated | Student dashboard; administrators are redirected |
-| `/dashboard/admin-panel/` | Administrator | Manage user accounts |
-| `/dashboard/admin-panel/documents/` | Administrator | Create, review, update, and delete nursing documents |
-| `/documents/` | Authenticated | Search and browse nursing documents |
-| `/documents/<id>/` | Authenticated | Read a document and manage its bookmark |
-| `/admin/` | Django staff | Django administration for user accounts and groups |
+| URL                                 | Access          | Description                                          |
+| ----------------------------------- | --------------- | ---------------------------------------------------- |
+| `/`                                 | Public redirect | Redirects to the dashboard                           |
+| `/accounts/signup/`                 | Public          | Student registration                                 |
+| `/accounts/login/`                  | Public          | Sign in                                              |
+| `/accounts/logout/`                 | Authenticated   | Sign out                                             |
+| `/accounts/profile/`                | Authenticated   | View and update profile                              |
+| `/dashboard/`                       | Authenticated   | Student dashboard; administrators are redirected     |
+| `/dashboard/admin-panel/`           | Administrator   | Manage user accounts                                 |
+| `/dashboard/admin-panel/documents/` | Administrator   | Create, review, update, and delete nursing documents |
+| `/documents/`                       | Authenticated   | Search and browse nursing documents                  |
+| `/documents/<id>/`                  | Authenticated   | Read a document and manage its bookmark              |
+| `/admin/`                           | Django staff    | Django administration for user accounts and groups   |
 
 ## Testing
 
@@ -215,28 +198,59 @@ To check the custom error pages manually, set `DEBUG=False` in `.env` and run `p
 - Keep `.env` and all credentials out of version control; `.env.example` contains placeholders only.
 - Demoting an administrator revokes `is_staff` and `is_superuser`, since both flags always follow the `role` field.
 
-### Render
+### Render Deployment
 
-Create a Render PostgreSQL database and a Python web service in the same region. Configure the web service with:
+Render is used to host the Django web application, while Supabase provides the PostgreSQL database.
 
-| Render setting | Value |
-| --- | --- |
-| Build command | `bash build.sh` |
-| Start command | `gunicorn nurseon.wsgi:application --bind 0.0.0.0:$PORT` |
-| `DATABASE_URL` | Render PostgreSQL internal connection URL |
-| `SECRET_KEY` | A unique generated secret |
-| `DEBUG` | `False` |
-| `USE_X_FORWARDED_PROTO` | `True` |
-| `SECURE_SSL_REDIRECT` | `True` |
-| `ALLOWED_HOSTS` | Set custom domains here; Render's `RENDER_EXTERNAL_HOSTNAME` is included automatically |
-| `CSRF_TRUSTED_ORIGINS` | Set custom domains as full `https://` origins |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Set these if the existing automatic administrator synchronization is required |
+Create a Python Web Service in Render and connect it to the GitHub repository.
 
-The build script installs the requirements and runs `collectstatic`; WhiteNoise serves the collected static assets. It intentionally does not run database migrations. Run `python manage.py migrate --noinput` as a controlled one-off/pre-deploy step after configuring the production database and before serving traffic. The current administrator middleware synchronizes the configured `ADMIN_*` account on its first request and resets that account's password to `ADMIN_PASSWORD`; use a dedicated strong value and do not use a shared personal password.
+Configure the service with:
 
-Keep `SECURE_HSTS_SECONDS=0` for the initial deployment. Increase it only after confirming HTTPS for the final domain; do not enable HSTS subdomains or preload unless every affected subdomain is HTTPS-ready. For a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin to `CSRF_TRUSTED_ORIGINS`.
+| Render setting | Value                                                    |
+| -------------- | -------------------------------------------------------- |
+| Branch         | `main`                                                   |
+| Build command  | `bash build.sh`                                          |
+| Start command  | `gunicorn nurseon.wsgi:application --bind 0.0.0.0:$PORT` |
 
-No `render.yaml` is required when configuring the service in the Render dashboard. The repository does not contain a production database URL or production domain, so those values must be supplied when the Render resources are created.
+Configure the following environment variables in the Render dashboard:
+
+| Variable                | Value                                  |
+| ----------------------- | -------------------------------------- |
+| `DATABASE_URL`          | Supabase Session Pooler connection URI |
+| `SECRET_KEY`            | A unique generated Django secret key   |
+| `DEBUG`                 | `False`                                |
+| `USE_X_FORWARDED_PROTO` | `True`                                 |
+| `SECURE_SSL_REDIRECT`   | `True`                                 |
+| `SECURE_HSTS_SECONDS`   | `0` initially                          |
+| `ADMIN_EMAIL`           | Dedicated administrator email          |
+| `ADMIN_PASSWORD`        | Strong administrator password          |
+| `ADMIN_USERNAME`        | Optional administrator username        |
+
+For `DATABASE_URL`, use the **Supabase Session Pooler URI** configured for IPv4 connections. The application requires SSL for PostgreSQL connections. Keep the database password private and never commit the connection URI to GitHub.
+
+The build script installs the requirements and runs `collectstatic`; WhiteNoise serves the collected static assets. It intentionally does not run database migrations.
+
+After configuring the production environment variables, run the following command as a controlled one-off or pre-deploy step before serving traffic:
+
+```bash
+python manage.py migrate --noinput
+```
+
+On a new database, create or synchronize an administrator first, then run:
+
+```bash
+python manage.py seed_documents
+```
+
+The current administrator middleware synchronizes the configured `ADMIN_*` account on its first request and resets that account's password to `ADMIN_PASSWORD`. Use a dedicated strong value and do not use a shared personal password.
+
+Keep `SECURE_HSTS_SECONDS=0` for the initial deployment. Increase it only after confirming HTTPS for the final domain; do not enable HSTS subdomains or preload unless every affected subdomain is HTTPS-ready.
+
+Render automatically provides `RENDER_EXTERNAL_HOSTNAME`, which the Django settings use to configure `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`. For a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin to `CSRF_TRUSTED_ORIGINS`.
+
+The application uses Render for web hosting and Supabase for PostgreSQL database hosting. A separate Render PostgreSQL database is not required.
+
+No `render.yaml` is required when configuring the service in the Render dashboard. The production database URL and deployment domain must be supplied through the hosting provider's configuration.
 
 ## Project Structure
 
