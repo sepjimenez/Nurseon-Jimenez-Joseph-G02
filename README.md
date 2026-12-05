@@ -1,34 +1,66 @@
-&#x20;\<p align="center">   \<img src="static/img/nurseon-logo.png" alt="Nurseon logo" width="104"> \</p>
+# Nurseon
 
-\<h1 align="center">Nurseon\</h1>
+<p align="center">
+  <img src="static/img/nurseon-logo.png" alt="Nurseon logo" width="104">
+</p>
 
-\<p align="center">   \<strong>A structured and personalized learning platform for nursing students.\</strong> \</p>
+<h1 align="center">Nurseon</h1>
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Django-6.1.3-0C4B33?logo=django&logoColor=white](https://img.shields.io/badge/Django-6.1.3-0C4B33?logo=django\&logoColor=white)" alt="Django 6.1.3">   \<img src="[https://img.shields.io/badge/Python-3.14.5-3776AB?logo=python&logoColor=white](https://img.shields.io/badge/Python-3.14.5-3776AB?logo=python\&logoColor=white)" alt="Python 3.14.5">   \<img src="[https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql\&logoColor=white)" alt="PostgreSQL">   \<img src="[https://img.shields.io/badge/Status-Active%20Development-orange](https://img.shields.io/badge/Status-Active%20Development-orange)" alt="Active development"> \</p>
+<p align="center">
+  <strong>A structured and personalized learning platform for nursing students.</strong>
+</p>
 
-\<p align="center">   \<a href="#overview">Overview\</a> ·   \<a href="#features">Features\</a> ·   \<a href="#tech-stack">Tech Stack\</a> ·   \<a href="#getting-started">Getting Started\</a> ·   \<a href="#routes">Routes\</a> ·   \<a href="#testing">Testing\</a> ·   \<a href="#roadmap">Roadmap\</a> \</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Django-6.1.3-0C4B33?logo=django&logoColor=white" alt="Django 6.1.3">
+  <img src="https://img.shields.io/badge/Python-3.14.5-3776AB?logo=python&logoColor=white" alt="Python 3.14.5">
+  <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Status-Active%20Development-orange" alt="Active development">
+</p>
+
+<p align="center">
+  <a href="#overview">Overview</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#tech-stack">Tech Stack</a> ·
+  <a href="#getting-started">Getting Started</a> ·
+  <a href="#routes">Routes</a> ·
+  <a href="#testing">Testing</a> ·
+  <a href="#deployment">Deployment</a> ·
+  <a href="#roadmap">Roadmap</a>
+</p>
 
 ---
 
+## Project Links
+
+- **Deployment:** Not deployed yet
+- **GitHub Repository:** https://github.com/sepjimenez/Nurseon-Jimenez-Joseph-G02
+
 ## Overview
 
-Nurseon is an AI nursing review website that has been developed with the intention of making the process of nursing students getting ready for nursing board exams more efficiently. This platform offers a structured and personalized learning experience through many features including AI Nurse Tutor, nursing documents, quizzes, case studies, mock nursing board exams, nursing care plans, interactive anatomy lab, surgical skills, and tracking of progress. These features make it easy for nursing students to review the necessary concepts, practice their clinical decision making, and identify their weak areas. Implementing AI with interactive learning materials will make the process of preparation easier and more convenient for nursing students.
+Nurseon is an AI nursing review website designed to help nursing students prepare for their nursing board examinations. It aims to provide a structured and personalized learning experience through features such as an AI Nurse Tutor, nursing documents, quizzes, case studies, mock nursing board examinations, nursing care plans, an interactive anatomy lab, surgical skills resources, and progress tracking.
+
+These features are intended to help nursing students review important concepts, practice clinical decision-making, and identify areas that need improvement.
+
+The current implementation includes user account management, role-based access, and a nursing document library. Other learning modules are planned for future development.
 
 ## Features
 
-The following ten features define the complete product scope. Account and role-based administration foundations, along with the nursing document library, are present; most other learning modules and result tracking are planned work.
+The following features define the product scope. Their implementation status is indicated below.
 
 ### 1. AI Nurse Tutor — Planned
 
-Let students ask nursing-related questions and receive AI-generated explanations and study guidance.
+Allow students to ask nursing-related questions and receive AI-generated explanations and study guidance.
 
 ### 2. Nursing Documents — Implemented
 
-Browse and search published nursing study materials, filter by category, read document sections and sources, and bookmark useful references.
+- Browse and search published nursing study materials.
+- Filter documents by category.
+- Read document content and sources.
+- Bookmark useful references.
 
 ### 3. Interactive Quizzes — Planned
 
-Offer topic-based multiple-choice quizzes with immediate answer feedback and recorded scores.
+Provide topic-based multiple-choice quizzes with immediate answer feedback and recorded scores.
 
 ### 4. Case Studies — Planned
 
@@ -36,11 +68,11 @@ Present clinical nursing scenarios for applied reasoning, with scoring and feedb
 
 ### 5. Mock Board Examination — Planned
 
-Simulate the NLE with timed, scored examinations, selectable difficulty, and a detailed score breakdown.
+Simulate the Nursing Licensure Examination through timed and scored examinations with selectable difficulty.
 
 ### 6. Nursing Care Plans — Planned
 
-Allow students to create, save, edit, and review structured care plans as guided learning activities.
+Allow students to create, save, edit, and review structured nursing care plans.
 
 ### 7. Interactive Anatomy Lab — Planned
 
@@ -48,41 +80,47 @@ Support anatomy review through interactive exploration of labeled body structure
 
 ### 8. Surgical Skills Resources — Planned
 
-Provide step-by-step educational guides for basic nursing-related clinical procedures.
+Provide educational guides covering basic nursing-related clinical procedures.
 
-### 9. Progress Tracking and Dashboard — Partially implemented
+### 9. Progress Tracking and Dashboard — Partially Implemented
 
-The role-based dashboard shell exists. Recording and displaying quiz, case-study, and mock-exam results over time is planned.
+The role-based dashboard is implemented. Tracking quiz, case-study, and mock-examination results over time is planned.
 
 ### 10. User Account Management — Implemented
 
-- Register, sign in with a username or email, manage profile information, and sign out.
-- Use Django session authentication, form validation, and CSRF protection.
-- Provide role-based dashboard routing and administrator tools for user accounts.
+- Register and sign in using a username or email.
+- View and update profile information.
+- Sign out securely.
+- Use Django session authentication and CSRF protection.
+- Access role-based dashboards and administrator tools.
 
 ## Tech Stack
 
-| Layer         | Technology                                               |
-| ------------- | -------------------------------------------------------- |
-| Backend       | Django 6.1.3                                             |
-| Runtime       | Python 3.14.5 in the current development environment     |
-| Frontend      | Django templates, HTML, Tailwind CSS, JavaScript         |
-| Database      | PostgreSQL (Supabase), configured through `DATABASE_URL` |
-| Configuration | `python-dotenv`                                          |
-| Testing       | Django test framework                                    |
+| Layer | Technology |
+|---|---|
+| Backend | Django 6.1.3 |
+| Runtime | Python 3.14.5 |
+| Frontend | Django Templates, HTML, Tailwind CSS, JavaScript |
+| Database | PostgreSQL (Supabase) |
+| Database Configuration | dj-database-url |
+| Environment Configuration | python-dotenv |
+| Static File Serving | WhiteNoise |
+| Production Server | Gunicorn |
+| Testing | Django Test Framework |
+| Hosting | Render |
 
 ## Getting Started
 
 ### Prerequisites
 
-- Python 3.14.5, or another version compatible with the pinned Django release
-- PostgreSQL (Supabase) database
+- Python 3.14.5 or a compatible Python version
+- PostgreSQL database (Supabase)
 - Git
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/josephrubiojimenez/Nurseon-Jimenez-Joseph-G02.git
+git clone https://github.com/sepjimenez/Nurseon-Jimenez-Joseph-G02.git
 cd Nurseon-Jimenez-Joseph-G02
 ```
 
@@ -92,13 +130,19 @@ cd Nurseon-Jimenez-Joseph-G02
 python -m venv venv
 ```
 
-Windows PowerShell:
+**Windows PowerShell:**
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-macOS or Linux:
+**Windows Command Prompt:**
+
+```cmd
+venv\Scripts\activate
+```
+
+**macOS or Linux:**
 
 ```bash
 source venv/bin/activate
@@ -112,27 +156,31 @@ python -m pip install -r requirements.txt
 
 ### 4. Configure environment variables
 
-Copy `.env.example` to `.env` in the project root and fill in real values. Never commit `.env`. The application reads these variables:
+Copy `.env.example` to `.env` in the project root and replace the placeholder values.
 
-| Variable                | Description                                                                                                                          |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `SECRET_KEY`            | Django secret key                                                                                                                    |
-| `DEBUG`                 | Debug mode; defaults to `False`. Set `True` only for local development.                                                              |
-| `ALLOWED_HOSTS`         | Comma-separated hostnames. Local default is `localhost,127.0.0.1`; Render's default hostname is added automatically.                 |
-| `CSRF_TRUSTED_ORIGINS`  | Comma-separated full origins, including `https://`, for custom production domains. Render's default hostname is added automatically. |
-| `DATABASE_URL`          | PostgreSQL connection URL. Use the Supabase Session Pooler connection URI for deployment.                                            |
-| `SECURE_SSL_REDIRECT`   | HTTPS redirect; defaults to enabled in production.                                                                                   |
-| `USE_X_FORWARDED_PROTO` | Set `True` on Render so Django recognizes the HTTPS protocol terminated by Render's proxy.                                           |
-| `SECURE_HSTS_SECONDS`   | HSTS duration; leave at `0` until the production HTTPS domain is verified.                                                           |
-| `ADMIN_EMAIL`           | Email for the configured administrator account                                                                                       |
-| `ADMIN_PASSWORD`        | Password for the configured administrator account                                                                                    |
-| `ADMIN_USERNAME`        | Optional administrator username; defaults to `admin`                                                                                 |
+Never commit your `.env` file or expose your database credentials.
 
-Generate a Django secret key with:
+| Variable | Description |
+|---|---|
+| `SECRET_KEY` | Django secret key |
+| `DEBUG` | Debug mode. Use `True` locally and `False` in production. |
+| `ALLOWED_HOSTS` | Comma-separated allowed hostnames |
+| `CSRF_TRUSTED_ORIGINS` | Comma-separated trusted origins, including `https://` |
+| `DATABASE_URL` | PostgreSQL connection URL from Supabase |
+| `SECURE_SSL_REDIRECT` | Enables HTTPS redirection in production |
+| `USE_X_FORWARDED_PROTO` | Allows Django to recognize HTTPS behind Render's proxy |
+| `SECURE_HSTS_SECONDS` | HSTS duration; keep at `0` until HTTPS is verified |
+| `ADMIN_EMAIL` | Email for the configured administrator account |
+| `ADMIN_PASSWORD` | Password for the configured administrator account |
+| `ADMIN_USERNAME` | Optional administrator username; defaults to `admin` |
+
+Generate a Django secret key using:
 
 ```bash
 python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
+
+For local development, configure your Supabase PostgreSQL connection URI in `DATABASE_URL`. Use the Session Pooler URI when connecting through an IPv4 network.
 
 ### 5. Apply database migrations
 
@@ -146,95 +194,39 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). The root page redirects to the dashboard. Registration is available at `/accounts/signup/`.
+Open:
+
+```text
+http://127.0.0.1:8000/
+```
+
+The root page redirects to the dashboard. Student registration is available at `/accounts/signup/`.
 
 ## Administrator Setup
 
-The project synchronizes an administrator account from `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optionally `ADMIN_USERNAME`. You can also run:
+The project supports administrator synchronization using the following environment variables:
+
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD`
+- `ADMIN_USERNAME` (optional)
+
+You can also run the administrator setup command:
 
 ```bash
 python manage.py setup_admin
 ```
 
-> **Warning:** `python manage.py setup_admin` deletes every other administrator-role account. The automatic sync on server start no longer deletes anything, but it does reset the configured administrator's password to `ADMIN_PASSWORD`. Keep a database backup before running `setup_admin` on shared or production data. Use `setup_admin` rather than `createsuperuser`: roles drive the staff/superuser flags, so `createsuperuser` would create a student.
+> **Warning:** `python manage.py setup_admin` deletes every other administrator-role account. The automatic synchronization on server start does not delete other administrators, but it resets the configured administrator's password to `ADMIN_PASSWORD`. Keep a database backup before running this command on shared or production data.
 
-Authorized administrators manage nursing documents from the custom Admin Panel at `/dashboard/admin-panel/documents/`. Django Administration remains available for user and group administration; document models are not registered there. Authenticated users continue to browse published materials in the Nurseon document library.
+Use `setup_admin` instead of `createsuperuser`. The project's role system controls the staff and superuser flags.
 
-On a new database, create or synchronize an administrator first, then run `python manage.py seed_documents` to add the initial nursing ethics document. The seed command is safe to rerun.
+Authorized administrators manage nursing documents through the custom Admin Panel at:
 
-## Routes
-
-| URL                                 | Access          | Description                                          |
-| ----------------------------------- | --------------- | ---------------------------------------------------- |
-| `/`                                 | Public redirect | Redirects to the dashboard                           |
-| `/accounts/signup/`                 | Public          | Student registration                                 |
-| `/accounts/login/`                  | Public          | Sign in                                              |
-| `/accounts/logout/`                 | Authenticated   | Sign out                                             |
-| `/accounts/profile/`                | Authenticated   | View and update profile                              |
-| `/dashboard/`                       | Authenticated   | Student dashboard; administrators are redirected     |
-| `/dashboard/admin-panel/`           | Administrator   | Manage user accounts                                 |
-| `/dashboard/admin-panel/documents/` | Administrator   | Create, review, update, and delete nursing documents |
-| `/documents/`                       | Authenticated   | Search and browse nursing documents                  |
-| `/documents/<id>/`                  | Authenticated   | Read a document and manage its bookmark              |
-| `/admin/`                           | Django staff    | Django administration for user accounts and groups   |
-
-## Testing
-
-Run the Django test suite with:
-
-```bash
-python manage.py test
+```text
+/dashboard/admin-panel/documents/
 ```
 
-No `.env` file or PostgreSQL database is needed to run the tests. When `test` is on the command line, the settings switch to an in-memory SQLite database and a throwaway secret key, and the automatic admin sync is skipped.
-
-The suite covers registration, login and role-based redirects, profile updates, administrator user management (including demotion and password resets), the document library (search, filters, visibility rules, bookmarks), CSRF enforcement, and the custom 404 page.
-
-To check the custom error pages manually, set `DEBUG=False` in `.env` and run `python manage.py runserver --insecure`, then open a URL that does not exist.
-
-## Deployment Notes
-
-- Never copy placeholder values from `.env.example` into production; configure a unique `SECRET_KEY` and `DEBUG=False` in the hosting provider.
-- Keep `.env` and all credentials out of version control; `.env.example` contains placeholders only.
-- Demoting an administrator revokes `is_staff` and `is_superuser`, since both flags always follow the `role` field.
-
-### Render Deployment
-
-Render is used to host the Django web application, while Supabase provides the PostgreSQL database.
-
-Create a Python Web Service in Render and connect it to the GitHub repository.
-
-Configure the service with:
-
-| Render setting | Value                                                    |
-| -------------- | -------------------------------------------------------- |
-| Branch         | `main`                                                   |
-| Build command  | `bash build.sh`                                          |
-| Start command  | `gunicorn nurseon.wsgi:application --bind 0.0.0.0:$PORT` |
-
-Configure the following environment variables in the Render dashboard:
-
-| Variable                | Value                                  |
-| ----------------------- | -------------------------------------- |
-| `DATABASE_URL`          | Supabase Session Pooler connection URI |
-| `SECRET_KEY`            | A unique generated Django secret key   |
-| `DEBUG`                 | `False`                                |
-| `USE_X_FORWARDED_PROTO` | `True`                                 |
-| `SECURE_SSL_REDIRECT`   | `True`                                 |
-| `SECURE_HSTS_SECONDS`   | `0` initially                          |
-| `ADMIN_EMAIL`           | Dedicated administrator email          |
-| `ADMIN_PASSWORD`        | Strong administrator password          |
-| `ADMIN_USERNAME`        | Optional administrator username        |
-
-For `DATABASE_URL`, use the **Supabase Session Pooler URI** configured for IPv4 connections. The application requires SSL for PostgreSQL connections. Keep the database password private and never commit the connection URI to GitHub.
-
-The build script installs the requirements and runs `collectstatic`; WhiteNoise serves the collected static assets. It intentionally does not run database migrations.
-
-After configuring the production environment variables, run the following command as a controlled one-off or pre-deploy step before serving traffic:
-
-```bash
-python manage.py migrate --noinput
-```
+Django Administration remains available for user and group administration. Document models are managed through the custom Admin Panel.
 
 On a new database, create or synchronize an administrator first, then run:
 
@@ -242,15 +234,140 @@ On a new database, create or synchronize an administrator first, then run:
 python manage.py seed_documents
 ```
 
-The current administrator middleware synchronizes the configured `ADMIN_*` account on its first request and resets that account's password to `ADMIN_PASSWORD`. Use a dedicated strong value and do not use a shared personal password.
+This adds the initial nursing ethics document. The seed command is safe to run again.
 
-Keep `SECURE_HSTS_SECONDS=0` for the initial deployment. Increase it only after confirming HTTPS for the final domain; do not enable HSTS subdomains or preload unless every affected subdomain is HTTPS-ready.
+## Routes
 
-Render automatically provides `RENDER_EXTERNAL_HOSTNAME`, which the Django settings use to configure `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`. For a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin to `CSRF_TRUSTED_ORIGINS`.
+| URL | Access | Description |
+|---|---|---|
+| `/` | Public redirect | Redirects to the dashboard |
+| `/accounts/signup/` | Public | Student registration |
+| `/accounts/login/` | Public | Sign in |
+| `/accounts/logout/` | Authenticated | Sign out |
+| `/accounts/profile/` | Authenticated | View and update profile |
+| `/dashboard/` | Authenticated | Student dashboard; administrators are redirected |
+| `/dashboard/admin-panel/` | Administrator | Manage user accounts |
+| `/dashboard/admin-panel/documents/` | Administrator | Manage nursing documents |
+| `/documents/` | Authenticated | Search and browse nursing documents |
+| `/documents/<id>/` | Authenticated | Read a document and manage its bookmark |
+| `/admin/` | Django staff | Django administration for users and groups |
 
-The application uses Render for web hosting and Supabase for PostgreSQL database hosting. A separate Render PostgreSQL database is not required.
+## Testing
 
-No `render.yaml` is required when configuring the service in the Render dashboard. The production database URL and deployment domain must be supplied through the hosting provider's configuration.
+Run the Django test suite using:
+
+```bash
+python manage.py test
+```
+
+The test configuration uses an in-memory SQLite database and a test-only secret key. A production PostgreSQL connection and local `.env` file are not required to run the test suite.
+
+The test suite covers:
+
+- User registration and authentication
+- Login and role-based redirects
+- Profile updates
+- Administrator user management
+- Administrator demotion and password resets
+- Nursing document search and filtering
+- Document visibility rules
+- Bookmark functionality
+- CSRF enforcement
+- Custom 404 page
+
+## Deployment
+
+Nurseon uses **Render** to host the Django web application and **Supabase** to provide the PostgreSQL database.
+
+### Render Configuration
+
+Create a Python Web Service in Render and connect it to the GitHub repository.
+
+Configure the following settings:
+
+| Render Setting | Value |
+|---|---|
+| Branch | `main` |
+| Build Command | `bash build.sh` |
+| Start Command | `gunicorn nurseon.wsgi:application --bind 0.0.0.0:$PORT` |
+
+### Environment Variables
+
+Configure these environment variables in the Render dashboard:
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Supabase Session Pooler connection URI |
+| `SECRET_KEY` | A unique generated Django secret key |
+| `DEBUG` | `False` |
+| `USE_X_FORWARDED_PROTO` | `True` |
+| `SECURE_SSL_REDIRECT` | `True` |
+| `SECURE_HSTS_SECONDS` | `0` initially |
+| `ADMIN_EMAIL` | Dedicated administrator email |
+| `ADMIN_PASSWORD` | Strong administrator password |
+| `ADMIN_USERNAME` | Optional administrator username |
+
+For `DATABASE_URL`, use the **Supabase Session Pooler URI** configured for IPv4 connections. The application requires SSL for PostgreSQL connections.
+
+Keep your database password and connection URI private. Never commit them to GitHub.
+
+### Build and Static Files
+
+The `build.sh` script installs the project dependencies and collects static files:
+
+```bash
+python -m pip install -r requirements.txt
+python manage.py collectstatic --no-input
+```
+
+WhiteNoise serves the collected static assets in production.
+
+### Database Migrations
+
+The build script intentionally does not run database migrations.
+
+After configuring the production environment variables, run the following command as a controlled one-off or pre-deployment step:
+
+```bash
+python manage.py migrate --noinput
+```
+
+### Initial Database Setup
+
+On a new production database, create or synchronize an administrator first. Then run:
+
+```bash
+python manage.py seed_documents
+```
+
+The administrator middleware synchronizes the configured `ADMIN_*` account on its first request and resets that account's password to `ADMIN_PASSWORD`. Use a dedicated strong password.
+
+### Production Security
+
+- Keep `DEBUG=False` in production.
+- Use a unique production `SECRET_KEY`.
+- Keep database credentials outside the repository.
+- Use HTTPS and secure cookies.
+- Keep `SECURE_HSTS_SECONDS=0` during initial deployment.
+- Increase HSTS only after confirming that the production HTTPS domain works correctly.
+- Do not enable HSTS subdomains or preload unless every affected subdomain supports HTTPS.
+
+Render automatically provides `RENDER_EXTERNAL_HOSTNAME`. The Django settings use this value to configure `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
+
+For a custom domain, add its hostname to `ALLOWED_HOSTS` and its HTTPS origin to `CSRF_TRUSTED_ORIGINS`.
+
+A separate Render PostgreSQL database is not required because Supabase provides the PostgreSQL database.
+
+## Test Accounts
+
+Add the working test accounts after creating them in the deployed application.
+
+| Role | Username | Password |
+|---|---|---|
+| Student | To be added | To be added |
+| Administrator | To be added | To be added |
+
+These should be dedicated test accounts, not personal accounts or passwords.
 
 ## Project Structure
 
@@ -261,7 +378,9 @@ No `render.yaml` is required when configuring the service in the Render dashboar
 ├── documents/      # Nursing document library, categories, and bookmarks
 ├── nurseon/        # Django settings and project URL configuration
 ├── static/         # Logo and JavaScript assets
+├── staticfiles/    # Collected static assets
 ├── templates/      # Shared layouts and application pages
+├── docs/           # Project documentation
 ├── build.sh        # Render dependency and static-asset build
 ├── manage.py       # Django management entry point
 └── requirements.txt
@@ -270,15 +389,17 @@ No `render.yaml` is required when configuring the service in the Render dashboar
 ## Roadmap
 
 - [x] User registration, authentication, and profile management
-- [x] Role-based dashboard shell and administrator account tools
+- [x] Role-based dashboard shell
+- [x] Administrator account management
+- [x] Searchable nursing documents library
+- [x] Document reading pages and bookmarks
 - [ ] AI Nurse Tutor
-- [x] Searchable Nursing Documents library with reading pages and bookmarks
 - [ ] Interactive topic quizzes with recorded scores
-- [ ] Scored clinical Case Studies
-- [ ] Timed Mock Board Examination with score breakdown
-- [ ] Saveable and editable Nursing Care Plans
-- [ ] Interactive Anatomy Lab
-- [ ] Surgical Skills Resources
+- [ ] Scored clinical case studies
+- [ ] Timed mock board examination with score breakdown
+- [ ] Saveable and editable nursing care plans
+- [ ] Interactive anatomy lab
+- [ ] Surgical skills resources
 - [ ] Long-term learning progress and analytics
 
 ## License
