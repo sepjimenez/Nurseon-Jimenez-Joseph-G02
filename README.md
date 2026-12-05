@@ -34,7 +34,7 @@
 
 - **Live Deployment:** https://nurseon-jimenez-joseph-g02.onrender.com
 - **GitHub Repository:** https://github.com/sepjimenez/Nurseon-Jimenez-Joseph-G02
-- **Final SRS:** `docs/Nurseon-Jimenez-Joseph-SRS.pdf`
+- **Final SRS:** `docs/Nurseon-Jimenez-Joseph-G2-SRS.pdf`
 
 ## Overview
 
@@ -375,10 +375,8 @@ The following dedicated accounts are available for testing the deployed applicat
 
 | Role | Username / Email | Password |
 |---|---|---|
-| Administrator | `adminnurseon@gmail.com` | Add the current dedicated test password |
-| Student | `jayrubiojimenez@gmail.com` | Add the current dedicated test password |
-
-Use only dedicated test-account credentials in this section. Do not publish personal passwords, production administrator credentials, database credentials, or secret keys.
+| Administrator | `adminnurseon@gmail.com` | AdminNurseon2026! |
+| Student | `jayrubiojimenez@gmail.com` | Nurseon2026 |
 
 ### Suggested Test Scenarios
 
