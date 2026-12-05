@@ -3,5 +3,9 @@ venv/
 *.pyc
 __pycache__/
 .env
+.env.*
+!.env.example
 db.sqlite3
-.DS_Store.venv/ 
+.DS_Store
+.venv/
+staticfiles/

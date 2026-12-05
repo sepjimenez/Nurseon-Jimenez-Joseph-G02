@@ -1,12 +1,134 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
-from django.db import IntegrityError, transaction, connection
+from django.db import IntegrityError, OperationalError, transaction, connection
+from django.template.loader import render_to_string
 from django.test import TestCase
 from django.urls import reverse
 
-from .forms import CustomUserCreationForm
+from .backends import EmailOrUsernameModelBackend
+from .forms import CustomUserCreationForm, ProfileUpdateForm
 
 
 User = get_user_model()
+
+
+class AuthenticationBackendTests(TestCase):
+    password = "NoCommonPhrase!8472"
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="auth-user",
+            email="auth-user@example.com",
+            password=self.password,
+        )
+        self.backend = EmailOrUsernameModelBackend()
+
+    def test_backend_authenticates_by_username_and_case_insensitive_email(self):
+        self.assertEqual(
+            self.backend.authenticate(
+                None,
+                username=self.user.username,
+                password=self.password,
+            ),
+            self.user,
+        )
+        self.assertEqual(
+            self.backend.authenticate(
+                None,
+                username=self.user.email.upper(),
+                password=self.password,
+            ),
+            self.user,
+        )
+
+    def test_backend_returns_none_for_expected_authentication_failures(self):
+        self.assertIsNone(
+            self.backend.authenticate(
+                None,
+                username=self.user.username,
+                password="incorrect-password",
+            )
+        )
+        self.assertIsNone(
+            self.backend.authenticate(
+                None,
+                username="unknown@example.com",
+                password=self.password,
+            )
+        )
+        self.assertIsNone(
+            self.backend.authenticate(
+                None,
+                username="",
+                password=self.password,
+            )
+        )
+
+        self.user.is_active = False
+        self.user.save(update_fields=["is_active"])
+        self.assertIsNone(
+            self.backend.authenticate(
+                None,
+                username=self.user.username,
+                password=self.password,
+            )
+        )
+
+    def test_backend_does_not_swallow_unexpected_lookup_errors(self):
+        for error in (
+            OperationalError("database unavailable"),
+            RuntimeError("unexpected backend failure"),
+        ):
+            with self.subTest(error=type(error).__name__):
+                with patch.object(
+                    User._default_manager,
+                    "filter",
+                    side_effect=error,
+                ):
+                    with self.assertRaises(type(error)):
+                        self.backend.authenticate(
+                            None,
+                            username=self.user.username,
+                            password=self.password,
+                        )
+
+    def test_login_view_preserves_valid_and_invalid_login_behavior(self):
+        login_url = reverse("login")
+        for identifier in (self.user.username, self.user.email.upper()):
+            with self.subTest(identifier=identifier):
+                self.client.logout()
+                response = self.client.post(
+                    login_url,
+                    {"username": identifier, "password": self.password},
+                )
+                self.assertEqual(response.status_code, 302)
+                self.assertIn("_auth_user_id", self.client.session)
+
+        self.client.logout()
+        inactive_user = User.objects.create_user(
+            username="inactive-user",
+            email="inactive@example.com",
+            password=self.password,
+            is_active=False,
+        )
+        invalid_credentials = (
+            (self.user.username, "incorrect-password"),
+            ("unknown@example.com", self.password),
+            (inactive_user.username, self.password),
+        )
+        for identifier, password in invalid_credentials:
+            with self.subTest(identifier=identifier):
+                response = self.client.post(
+                    login_url,
+                    {"username": identifier, "password": password},
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(
+                    response,
+                    "Please enter a correct username and password",
+                )
+                self.assertNotIn("_auth_user_id", self.client.session)
 
 
 class RegistrationTests(TestCase):
@@ -106,6 +228,128 @@ class RegistrationTests(TestCase):
         other_user.refresh_from_db()
         self.assertEqual(user.first_name, "Updated")
         self.assertEqual(other_user.first_name, "")
+
+
+class ProfileUpdateRegressionTests(TestCase):
+    password = "NoCommonPhrase!8472"
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="profile-owner",
+            email="owner@example.com",
+            password=self.password,
+            last_name="Existing",
+            specialization="Critical Care",
+        )
+        self.client.force_login(self.user)
+
+    def profile_data(self, **overrides):
+        data = {
+            "username": self.user.username,
+            "email": self.user.email,
+            "first_name": "Updated",
+        }
+        data.update(overrides)
+        return data
+
+    def test_updating_other_profile_fields_preserves_omitted_last_name(self):
+        response = self.client.post(
+            reverse("profile"),
+            self.profile_data(specialization="Critical Care"),
+        )
+
+        self.assertRedirects(response, reverse("profile"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "Updated")
+        self.assertEqual(self.user.last_name, "Existing")
+
+    def test_profile_can_explicitly_change_last_name(self):
+        response = self.client.post(
+            reverse("profile"),
+            self.profile_data(last_name="Changed", specialization="Critical Care"),
+        )
+
+        self.assertRedirects(response, reverse("profile"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.last_name, "Changed")
+
+    def test_omitted_specialization_preserves_existing_value(self):
+        response = self.client.post(reverse("profile"), self.profile_data())
+
+        self.assertRedirects(response, reverse("profile"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.specialization, "Critical Care")
+
+    def test_blank_specialization_stays_blank_without_pediatrics_fallback(self):
+        self.user.specialization = ""
+        self.user.save(update_fields=["specialization"])
+
+        response = self.client.get(reverse("profile"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["form"]["specialization"].value(), "")
+        self.assertRegex(
+            response.content.decode(),
+            r'<input type="text" name="specialization" id="id_specialization"\s+value=""',
+        )
+
+        response = self.client.post(
+            reverse("profile"),
+            self.profile_data(specialization=""),
+        )
+
+        self.assertRedirects(response, reverse("profile"))
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.specialization, "")
+
+    def test_new_user_keeps_model_specialization_default(self):
+        new_user = User.objects.create_user(
+            username="new-profile",
+            email="new-profile@example.com",
+            password=self.password,
+        )
+
+        self.assertEqual(new_user.specialization, "General Nursing")
+        self.client.force_login(new_user)
+        response = self.client.get(reverse("profile"))
+        self.assertEqual(
+            response.context["form"]["specialization"].value(),
+            "General Nursing",
+        )
+
+    def test_profile_field_errors_are_available_and_displayed(self):
+        invalid_values = {
+            "first_name": "F" * 151,
+            "last_name": "L" * 151,
+            "specialization": "S" * 101,
+        }
+        for field, invalid_value in invalid_values.items():
+            with self.subTest(field=field):
+                response = self.client.post(
+                    reverse("profile"),
+                    self.profile_data(**{field: invalid_value}),
+                )
+                self.assertEqual(response.status_code, 200)
+                form = response.context["form"]
+                html = response.content.decode()
+                self.assertIn(field, form.errors)
+                self.assertIn(str(form.errors[field][0]), html)
+                self.assertEqual(html.count(str(form.errors[field][0])), 1)
+
+    def test_profile_non_field_errors_are_displayed_once(self):
+        form = ProfileUpdateForm(
+            data=self.profile_data(last_name="Existing", specialization="Critical Care"),
+            instance=self.user,
+        )
+        self.assertTrue(form.is_valid())
+        form.add_error(None, "Please review your profile details.")
+
+        html = render_to_string(
+            "accounts/profile.html",
+            {"form": form, "user": self.user},
+        )
+
+        self.assertEqual(html.count("Please review your profile details."), 1)
 
 
 class AdminStudentManagementTests(TestCase):
@@ -209,3 +453,105 @@ class AdminStudentManagementTests(TestCase):
     def test_get_request_does_not_delete_student(self):
         self.client.get(reverse("admin_student_delete", args=[self.student.pk]))
         self.assertTrue(User.objects.filter(pk=self.student.pk).exists())
+
+
+class AdminDeletionProtectionTests(TestCase):
+    password = "NoCommonPhrase!8472"
+
+    def setUp(self):
+        self.admin = User.objects.create_user(
+            username="administrator",
+            email="admin@example.com",
+            password=self.password,
+            role=User.Role.ADMIN,
+        )
+        self.client.force_login(self.admin)
+
+    def create_admin(self, username):
+        return User.objects.create_user(
+            username=username,
+            email=f"{username}@example.com",
+            password=self.password,
+            role=User.Role.ADMIN,
+        )
+
+    def create_student(self, username):
+        return User.objects.create_user(
+            username=username,
+            email=f"{username}@example.com",
+            password=self.password,
+            role=User.Role.STUDENT,
+        )
+
+    def delete_admin_url(self, user):
+        return reverse("admin:accounts_customuser_delete", args=[user.pk])
+
+    def post_bulk_delete(self, *users):
+        return self.client.post(
+            reverse("admin:accounts_customuser_changelist"),
+            {
+                "_selected_action": [str(user.pk) for user in users],
+                "action": "delete_selected",
+                "index": "0",
+                "post": "yes",
+            },
+            follow=True,
+        )
+
+    def test_admin_can_be_deleted_when_another_admin_remains(self):
+        other_admin = self.create_admin("other-admin")
+
+        response = self.client.post(
+            self.delete_admin_url(other_admin),
+            {"post": "yes"},
+            follow=True,
+        )
+
+        self.assertFalse(User.objects.filter(pk=other_admin.pk).exists())
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())
+        self.assertEqual(response.status_code, 200)
+
+    def test_last_admin_cannot_be_deleted_individually_in_admin(self):
+        response = self.client.post(
+            self.delete_admin_url(self.admin),
+            {"post": "yes"},
+            follow=True,
+        )
+
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())
+        self.assertContains(response, "At least one administrator account must remain.")
+
+    def test_bulk_delete_cannot_remove_all_admins_with_students_selected(self):
+        other_admin = self.create_admin("other-admin")
+        student = self.create_student("student")
+
+        response = self.post_bulk_delete(self.admin, other_admin, student)
+
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())
+        self.assertTrue(User.objects.filter(pk=other_admin.pk).exists())
+        self.assertTrue(User.objects.filter(pk=student.pk).exists())
+        self.assertContains(response, "The selected users were not deleted.")
+
+    def test_bulk_delete_is_allowed_when_an_admin_will_remain(self):
+        other_admin = self.create_admin("other-admin")
+        student = self.create_student("student")
+
+        response = self.post_bulk_delete(other_admin, student)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())
+        self.assertFalse(User.objects.filter(pk=other_admin.pk).exists())
+        self.assertFalse(User.objects.filter(pk=student.pk).exists())
+
+    def test_ordinary_user_can_still_be_deleted_in_admin(self):
+        student = self.create_student("student")
+
+        response = self.client.post(
+            self.delete_admin_url(student),
+            {"post": "yes"},
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(pk=student.pk).exists())
+        self.assertTrue(User.objects.filter(pk=self.admin.pk).exists())

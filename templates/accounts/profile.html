@@ -58,6 +58,14 @@
             <form method="post" novalidate>
                 {% csrf_token %}
 
+                {% if form.non_field_errors %}
+                <div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3" role="alert">
+                    {% for error in form.non_field_errors %}
+                    <p class="text-red-600 text-sm">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
                 <!-- Information Section -->
                 <h2 class="text-lg font-bold text-slate-900 mb-5">Information</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
@@ -65,7 +73,7 @@
                     <div>
                         <label for="id_username" class="block text-xs font-semibold text-slate-600 mb-1.5">Username</label>
                         <input type="text" name="username" id="id_username"
-                               value="{{ form.username.value|default:user.username }}"
+                               value="{{ form.username.value|default_if_none:user.username }}"
                                class="w-full border {% if form.username.errors %}border-red-400{% else %}border-slate-200{% endif %} rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-nurseon/40 focus:border-nurseon transition">
                         {% if form.username.errors %}
                         <p class="text-red-500 text-xs mt-1">{{ form.username.errors.0 }}</p>
@@ -76,7 +84,7 @@
                     <div>
                         <label for="id_email" class="block text-xs font-semibold text-slate-600 mb-1.5">Email</label>
                         <input type="email" name="email" id="id_email"
-                               value="{{ form.email.value|default:user.email }}"
+                               value="{{ form.email.value|default_if_none:user.email }}"
                                class="w-full border {% if form.email.errors %}border-red-400{% else %}border-slate-200{% endif %} rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-nurseon/40 focus:border-nurseon transition">
                         {% if form.email.errors %}
                         <p class="text-red-500 text-xs mt-1">{{ form.email.errors.0 }}</p>
@@ -87,16 +95,33 @@
                     <div>
                         <label for="id_first_name" class="block text-xs font-semibold text-slate-600 mb-1.5">First name</label>
                         <input type="text" name="first_name" id="id_first_name"
-                               value="{{ form.first_name.value|default:user.first_name|default:'' }}"
-                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-nurseon/40 focus:border-nurseon transition">
+                               value="{{ form.first_name.value|default_if_none:'' }}"
+                               class="w-full border {% if form.first_name.errors %}border-red-400{% else %}border-slate-200{% endif %} rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-nurseon/40 focus:border-nurseon transition">
+                        {% if form.first_name.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ form.first_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Last name -->
+                    <div>
+                        <label for="id_last_name" class="block text-xs font-semibold text-slate-600 mb-1.5">Last name</label>
+                        <input type="text" name="last_name" id="id_last_name"
+                               value="{{ form.last_name.value|default_if_none:'' }}"
+                               class="w-full border {% if form.last_name.errors %}border-red-400{% else %}border-slate-200{% endif %} rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-nurseon/40 focus:border-nurseon transition">
+                        {% if form.last_name.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ form.last_name.errors.0 }}</p>
+                        {% endif %}
                     </div>
 
                     <!-- Specialization -->
                     <div>
                         <label for="id_specialization" class="block text-xs font-semibold text-slate-600 mb-1.5">Specialization</label>
                         <input type="text" name="specialization" id="id_specialization"
-                               value="{{ form.specialization.value|default:user.specialization|default:'Pediatrics' }}"
-                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-nurseon/40 focus:border-nurseon transition">
+                               value="{{ form.specialization.value|default_if_none:'' }}"
+                               class="w-full border {% if form.specialization.errors %}border-red-400{% else %}border-slate-200{% endif %} rounded-xl px-4 py-2.5 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-nurseon/40 focus:border-nurseon transition">
+                        {% if form.specialization.errors %}
+                        <p class="text-red-500 text-xs mt-1">{{ form.specialization.errors.0 }}</p>
+                        {% endif %}
                     </div>
                 </div>
 
