@@ -34,7 +34,7 @@
 
 - **Live Deployment:** https://nurseon-jimenez-joseph-g02.onrender.com
 - **GitHub Repository:** https://github.com/sepjimenez/Nurseon-Jimenez-Joseph-G02
-- **Final SRS:** `docs/Nurseon-Jimenez-Joseph-G2-SRS.pdf`
+- **Final SDD:** `docs/Nurseon-Jimenez-Joseph-G2-SDD.pdf`
 
 ## Overview
 
